@@ -1,0 +1,14 @@
+# Optional: PostgreSQL for the lab API. Bound to loopback only.
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: authguard
+      POSTGRES_PASSWORD: authguard-lab   # local lab only, not a real secret
+      POSTGRES_DB: authguard_lab
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+volumes:
+  pgdata:

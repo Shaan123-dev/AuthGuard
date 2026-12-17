@@ -1,0 +1,35 @@
+# Independent AuthGuard policy for the lab API (the test oracle).
+# Written from the intended permissions, NOT from the lab API's code.
+target: http://127.0.0.1:8000
+events_file: logs/events.jsonl
+rules_dir: config/rules
+collection_window_s: 2.0
+timeout_s: 5.0
+max_requests: 200
+
+actors:          # synthetic dummy accounts only
+  alice: {role: user, token: alice-token}
+  bob:   {role: user, token: bob-token}
+  admin: {role: admin, token: admin-token}
+
+policies:
+  - id: P-INV-READ           # OWASP API1: object-level authorization
+    method: GET
+    resources:
+      - {path: /invoices/1, owner: alice}
+      - {path: /invoices/2, owner: bob}
+    allow: [owner, admin]
+    deny_log:
+      event_type: authz_denied
+      required_fields: [timestamp, request_id, actor, action, resource]
+    deny_alert: R-001
+
+  - id: P-ADMIN-USERS        # OWASP API5: function-level authorization
+    method: GET
+    resources:
+      - {path: /admin/users}
+    allow: [admin]
+    deny_log:
+      event_type: authz_denied
+      required_fields: [timestamp, request_id, actor, action, resource]
+    deny_alert: R-001

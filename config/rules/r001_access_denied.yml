@@ -1,0 +1,11 @@
+title: Access-control failure on lab API
+id: R-001
+status: experimental
+logsource:
+  product: authguard-lab
+detection:
+  selection:
+    event_type: authz_denied
+    status: 403
+  condition: selection
+level: medium
